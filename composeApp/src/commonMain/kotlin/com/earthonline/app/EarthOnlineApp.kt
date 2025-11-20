@@ -95,10 +95,8 @@ fun EarthOnlineApp(viewModel: EarthOnlineViewModel = remember { EarthOnlineViewM
                     Screen.Profile -> Box(modifier = Modifier.fillMaxSize().padding(padding)) {
                         MyProfileScreen(
                             achievements = uiState.achievements,
-                            jsonBuffer = uiState.jsonBuffer,
-                            onJsonChange = viewModel::updateJsonBuffer,
-                            onExport = viewModel::exportJsonToBuffer,
-                            onImport = viewModel::importFromJson
+                            onImportJson = viewModel::importFromJson,
+                            onExportJson = viewModel::exportJson
                         )
                     }
             }

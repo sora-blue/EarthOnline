@@ -31,7 +31,6 @@ data class EarthOnlineUiState(
     val achievements: List<Achievement> = emptyList(),
     val editingDraft: Achievement? = null,
     val randomCandidate: Achievement? = null,
-    val jsonBuffer: String = "",
     val toast: String? = null
 )
 
@@ -89,30 +88,21 @@ class EarthOnlineViewModel(
     }
 
     fun showProfile() {
-        val payload = repository.exportJson()
         _uiState.update {
             it.copy(
                 screen = Screen.Profile,
-                jsonBuffer = payload,
                 randomCandidate = null,
                 editingDraft = null
             )
         }
     }
 
-    fun updateJsonBuffer(newText: String) {
-        _uiState.update { it.copy(jsonBuffer = newText) }
+    fun importFromJson(json: String): Result<Int> {
+        return repository.importJson(json)
     }
 
-    fun importFromJson(onResult: (Result<Int>) -> Unit) {
-        val payload = _uiState.value.jsonBuffer
-        val result = repository.importJson(payload)
-        onResult(result)
-        _uiState.update { it.copy(jsonBuffer = repository.exportJson()) }
-    }
-
-    fun exportJsonToBuffer() {
-        _uiState.update { it.copy(jsonBuffer = repository.exportJson()) }
+    fun exportJson(): String {
+        return repository.exportJson()
     }
 
     fun saveAchievement(draft: Achievement) {
