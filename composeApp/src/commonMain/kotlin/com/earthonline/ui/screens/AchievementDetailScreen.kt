@@ -99,9 +99,15 @@ fun AchievementDetailScreen(
             )
             Spacer(Modifier.height(16.dp))
             DetailMetaBlock(
-                title = if (achievement.isCompleted) "完成时间" else "计划创建时间",
-                value = achievement.completedAt ?: achievement.createdAt
+                title = "计划创建时间",
+                value = achievement.createdAt
             )
+            if (achievement.isCompleted) {
+                DetailMetaBlock(
+                    title = "完成时间",
+                    value = achievement.completedAt
+                )
+            }
             achievement.location?.let { location ->
                 DetailMetaBlock(title = "地点", value = location)
             }

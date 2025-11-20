@@ -14,6 +14,9 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
+import androidx.compose.material3.CalendarLocale
+import androidx.compose.material3.DatePicker
+import androidx.compose.material3.DatePickerState
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
@@ -97,12 +100,12 @@ fun AchievementEditScreen(
             label = { Text("成就名称") },
             modifier = Modifier.fillMaxWidth()
         )
-        OutlinedTextField(
-            value = draft.description,
-            onValueChange = { onUpdate(draft.copy(description = it)) },
-            label = { Text("一句话描述") },
-            modifier = Modifier.fillMaxWidth()
-        )
+//        OutlinedTextField(
+//            value = draft.description,
+//            onValueChange = { onUpdate(draft.copy(description = it)) },
+//            label = { Text("一句话描述") },
+//            modifier = Modifier.fillMaxWidth()
+//        )
         OutlinedTextField(
             value = draft.location.orEmpty(),
             onValueChange = { onUpdate(draft.copy(location = it.ifBlank { null })) },
@@ -116,10 +119,12 @@ fun AchievementEditScreen(
                 onUpdate(draft.copy(status = status, completedAt = completedAt))
             }
         )
-        DateEditor(
-            completedAt = draft.completedAt,
-            onChange = { onUpdate(draft.copy(completedAt = it)) }
-        )
+        if (draft.status == AchievementStatus.COMPLETED) {
+            DateEditor(
+                completedAt = draft.completedAt,
+                onChange = { onUpdate(draft.copy(completedAt = it)) }
+            )
+        }
         RichTextEditor(
             value = draft.narrative,
             onChange = { onUpdate(draft.copy(narrative = it)) }
@@ -157,18 +162,33 @@ private fun StatusSelector(status: AchievementStatus, onStatusChange: (Achieveme
     }
 }
 
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun DateEditor(completedAt: Instant?, onChange: (Instant?) -> Unit) {
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        Text("完成时间", style = MaterialTheme.typography.titleMedium)
-        Row(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
-            val label = completedAt?.toLocalDateTime(TimeZone.currentSystemDefault())?.date?.toString() ?: "未设置"
-            Text(label)
-            OutlinedButton(onClick = { onChange(Clock.System.now()) }) {
-                Text("使用当前时间")
+        val dateState by remember {
+            mutableStateOf<DatePickerState?>(
+                DatePickerState(locale = CalendarLocale.CHINA)
+        )}
+        dateState?.selectedDateMillis?.let { it ->
+            if (it != completedAt?.toEpochMilliseconds()) {
+                onChange(Instant.fromEpochMilliseconds(it))
             }
-            OutlinedButton(onClick = { onChange(null) }) {
-                Text("清空")
+        }
+
+        val label = completedAt?.toLocalDateTime(TimeZone.currentSystemDefault())?.date?.toString() ?: "未设置"
+        Text("完成时间 $label", style = MaterialTheme.typography.titleMedium)
+        DatePicker(
+            state = dateState!!,
+
+        )
+        Row(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
+            OutlinedButton(onClick = {
+                val time = Clock.System.now()
+                dateState?.selectedDateMillis = time.toEpochMilliseconds()
+                onChange(time)
+            }) {
+                Text("使用当前时间")
             }
         }
     }
